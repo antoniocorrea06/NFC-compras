@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lista de la compra</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="panel">
+        <p class="eyebrow">Plan semanal</p>
+        <div class="heading-row">
+          <div>
+            <h1>Compra de la semana que viene</h1>
+            <p id="week-label" class="subheading"></p>
+          </div>
+          <button id="clear-button" class="clear-button" type="button">
+            Compra hecha
+          </button>
+        </div>
+
+        <div id="expiry-banner" class="expiry-banner hidden"></div>
+
+        <nav class="tabs" role="tablist">
+          <button
+            id="tab-compra"
+            class="tab-button is-active"
+            type="button"
+            role="tab"
+            aria-selected="true"
+          >
+            🛒 Compra
+          </button>
+          <button
+            id="tab-nevera"
+            class="tab-button"
+            type="button"
+            role="tab"
+            aria-selected="false"
+          >
+            🧊 Nevera
+          </button>
+        </nav>
+
+        <section id="view-compra" class="tab-view">
+          <section class="quick-picks">
+            <div class="section-heading">
+              <h2>Productos habituales</h2>
+              <p>Toca para añadirlos al momento.</p>
+            </div>
+            <div id="quick-picks-list" class="quick-picks-list"></div>
+          </section>
+
+          <form id="item-form" class="composer">
+            <p class="section-label">Añadir algo más</p>
+            <label class="sr-only" for="item-input">Añadir producto</label>
+            <input
+              id="item-input"
+              name="item"
+              type="text"
+              placeholder="Añadir a la lista"
+              autocomplete="off"
+              maxlength="120"
+              required
+            />
+            <button type="submit">Añadir</button>
+          </form>
+
+          <p id="status" class="status" aria-live="polite"></p>
+
+          <ul id="shopping-list" class="shopping-list"></ul>
+        </section>
+
+        <section id="view-nevera" class="tab-view hidden">
+          <div class="section-heading">
+            <h2>Inventario</h2>
+            <p>Lo que tienes guardado ahora mismo.</p>
+          </div>
+          <ul id="inventory-list" class="inventory-list"></ul>
+        </section>
+      </section>
+    </main>
+
+    <div id="checkout-modal" class="modal-overlay hidden">
+      <div class="modal-panel">
+        <h2>Confirma las fechas de caducidad</h2>
+        <p class="modal-subtitle">
+          Revisa la categoría y la fecha sugerida de cada producto. Puedes
+          cambiarlas antes de guardarlo en tu inventario.
+        </p>
+        <ul id="checkout-list" class="checkout-list"></ul>
+        <div class="modal-actions">
+          <button id="checkout-cancel" class="clear-button" type="button">
+            Cancelar
+          </button>
+          <button id="checkout-confirm" class="checkout-confirm" type="button">
+            Guardar y vaciar lista
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
