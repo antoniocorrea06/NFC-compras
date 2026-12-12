@@ -32,3 +32,9 @@ on public.shopping_list_items
 for delete
 to anon
 using (true);
+
+
+-- Dos neveras: casa y Pablo (añadido 2026-12-12)
+alter table public.inventario
+  add column if not exists nevera text not null default 'casa'
+  check (nevera in ('casa', 'pablo'));

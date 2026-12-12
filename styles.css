@@ -671,3 +671,51 @@ h1 {
   color: white;
   white-space: nowrap;
 }
+
+/* ---------- Selector de nevera ---------- */
+.nevera-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  margin-bottom: 18px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+.nevera-option {
+  border: 0;
+  border-radius: 999px;
+  min-height: 46px;
+  padding: 0 10px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 800;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.nevera-option.is-active {
+  background: var(--accent);
+  color: white;
+}
+
+.nevera-count:not(:empty) {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.75rem;
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.nevera-option.is-active .nevera-count:not(:empty) {
+  background: rgba(255, 255, 255, 0.25);
+}

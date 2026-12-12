@@ -104,6 +104,15 @@
         </section>
 
         <section id="view-nevera" class="tab-view hidden">
+          <div class="nevera-switch" role="group" aria-label="Elegir nevera">
+            <button id="nevera-casa" class="nevera-option is-active" type="button" aria-pressed="true">
+              🏠 Nevera casa <span id="nevera-casa-count" class="nevera-count"></span>
+            </button>
+            <button id="nevera-pablo" class="nevera-option" type="button" aria-pressed="false">
+              👤 Nevera Pablo <span id="nevera-pablo-count" class="nevera-count"></span>
+            </button>
+          </div>
+
           <section class="taper-card">
             <div class="section-heading">
               <h2>🍱 Tápers</h2>
@@ -120,7 +129,7 @@
           </section>
 
           <div class="section-heading">
-            <h2>Inventario</h2>
+            <h2 id="inventory-title">Inventario</h2>
             <p>Lo que tienes guardado ahora mismo.</p>
           </div>
           <ul id="inventory-list" class="inventory-list"></ul>

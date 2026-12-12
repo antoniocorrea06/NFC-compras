@@ -148,6 +148,15 @@ const elements = {
   expiryBanner: document.querySelector("#expiry-banner"),
   inventoryList: document.querySelector("#inventory-list"),
   taperList: document.querySelector("#taper-list"),
+  inventoryTitle: document.querySelector("#inventory-title"),
+  neveraButtons: {
+    casa: document.querySelector("#nevera-casa"),
+    pablo: document.querySelector("#nevera-pablo"),
+  },
+  neveraCounts: {
+    casa: document.querySelector("#nevera-casa-count"),
+    pablo: document.querySelector("#nevera-pablo-count"),
+  },
   taperForm: document.querySelector("#taper-form"),
   taperInput: document.querySelector("#taper-input"),
   taperDate: document.querySelector("#taper-date"),
@@ -167,11 +176,23 @@ const nextWeekStart = getNextWeekStart();
 let categoriasMap = new Map(); // nombre -> { id, dias }
 let latestGroupedItems = [];
 let selectedCategory = null; // categoría abierta en el selector
+let latestInventory = [];
+
+// Neveras disponibles (deben coincidir con la columna `nevera` de `inventario`)
+const NEVERAS = {
+  casa: { label: "Nevera casa", emoji: "🏠" },
+  pablo: { label: "Nevera Pablo", emoji: "👤" },
+};
+const NEVERA_KEY = "compra-nevera";
+let currentNevera = NEVERAS[localStorage.getItem(NEVERA_KEY)] ? localStorage.getItem(NEVERA_KEY) : "casa";
 
 elements.weekLabel.textContent = formatWeekLabel(nextWeekStart);
 
 elements.form.addEventListener("submit", handleAddItem);
 elements.taperForm.addEventListener("submit", handleAddTaper);
+for (const [nevera, button] of Object.entries(elements.neveraButtons)) {
+  button.addEventListener("click", () => switchNevera(nevera));
+}
 elements.clearButton.addEventListener("click", handleCheckoutOpen);
 elements.checkoutCancel.addEventListener("click", closeCheckoutModal);
 elements.checkoutConfirm.addEventListener("click", handleCheckoutConfirm);
@@ -702,7 +723,7 @@ async function handleCheckoutConfirm() {
 async function refreshInventory() {
   const { data, error } = await supabase
     .from(INVENTARIO_TABLE)
-    .select("id, nombre, fecha_caducidad, consumido")
+    .select("id, nombre, fecha_caducidad, consumido, nevera")
     .eq("consumido", false)
     .order("fecha_caducidad", { ascending: true });
 
@@ -716,19 +737,41 @@ async function refreshInventory() {
     diasRestantes: item.fecha_caducidad ? diasHastaCaducidad(item.fecha_caducidad) : null,
   }));
 
+  latestInventory = items;
+  renderNevera();
+  resetTaperDate();
+  renderExpiryBanner(
+    items.filter((item) => item.diasRestantes !== null && item.diasRestantes <= DIAS_AVISO_CADUCIDAD)
+  );
+}
+
+function switchNevera(nevera) {
+  currentNevera = nevera;
+  localStorage.setItem(NEVERA_KEY, nevera);
+  renderNevera();
+}
+
+function renderNevera() {
+  for (const [nevera, button] of Object.entries(elements.neveraButtons)) {
+    const isActive = nevera === currentNevera;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-pressed", String(isActive));
+    const total = latestInventory.filter((item) => (item.nevera ?? "casa") === nevera).length;
+    elements.neveraCounts[nevera].textContent = total > 0 ? total : "";
+  }
+
+  const items = latestInventory.filter((item) => (item.nevera ?? "casa") === currentNevera);
+  elements.inventoryTitle.textContent = `${NEVERAS[currentNevera].label}`;
+
   renderInventoryList(
     elements.taperList,
     items.filter((item) => item.nombre.startsWith(TAPER_PREFIX)),
-    "No hay tápers guardados."
+    "No hay tápers en esta nevera."
   );
   renderInventoryList(
     elements.inventoryList,
     items.filter((item) => !item.nombre.startsWith(TAPER_PREFIX)),
-    "Todavía no tienes nada guardado en el inventario."
-  );
-  resetTaperDate();
-  renderExpiryBanner(
-    items.filter((item) => item.diasRestantes !== null && item.diasRestantes <= DIAS_AVISO_CADUCIDAD)
+    "No hay nada guardado en esta nevera."
   );
 }
 
@@ -811,6 +854,7 @@ async function handleAddTaper(event) {
     categoria_id: categoriasMap.get("Tapers")?.id ?? null,
     fecha_caducidad: elements.taperDate.value || null,
     consumido: false,
+    nevera: currentNevera,
   });
 
   button.disabled = false;
@@ -849,7 +893,10 @@ function renderExpiryBanner(urgentItems) {
   }
 
   const nombres = urgentItems
-    .map((item) => item.nombre.replace(TAPER_PREFIX, "Taper de "))
+    .map((item) => {
+      const nombre = item.nombre.replace(TAPER_PREFIX, "Taper de ");
+      return item.nevera === "pablo" ? `${nombre} (Pablo)` : nombre;
+    })
     .join(", ");
   elements.expiryBanner.innerHTML = `<strong>Caducan pronto</strong>${nombres}`;
   elements.expiryBanner.classList.remove("hidden");
