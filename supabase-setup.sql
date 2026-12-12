@@ -38,3 +38,16 @@ using (true);
 alter table public.inventario
   add column if not exists nevera text not null default 'casa'
   check (nevera in ('casa', 'pablo'));
+
+-- PIN familiar (añadido 2026-12-12): se puede leer y crear, no modificar ni borrar desde la app
+create table if not exists public.ajustes (
+  clave text primary key,
+  valor text not null,
+  created_at timestamptz not null default now()
+);
+alter table public.ajustes enable row level security;
+grant select, insert on public.ajustes to anon;
+drop policy if exists "ajustes_select" on public.ajustes;
+drop policy if exists "ajustes_insert" on public.ajustes;
+create policy "ajustes_select" on public.ajustes for select to anon using (true);
+create policy "ajustes_insert" on public.ajustes for insert to anon with check (true);

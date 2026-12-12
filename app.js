@@ -1,7 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const SUPABASE_URL = "https://xirwddrlrmwlnrzcooik.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_BZDCjWw7lIQ-bJqUw7759Q_wUH7id3x";
+import { supabase } from "./supabase-client.js";
 
 const SHOPPING_TABLE = "shopping_list_items";
 const CATEGORIAS_TABLE = "categorias";
@@ -135,7 +132,6 @@ const CATEGORY_META = {
   "Sin caducidad": { label: "Limpieza e higiene", emoji: "🧴", color: "#E6E9F8" },
 };
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const elements = {
   form: document.querySelector("#item-form"),
@@ -180,8 +176,8 @@ let latestInventory = [];
 
 // Neveras disponibles (deben coincidir con la columna `nevera` de `inventario`)
 const NEVERAS = {
-  casa: { label: "Nevera casa", emoji: "🏠" },
-  pablo: { label: "Nevera Pablo", emoji: "👤" },
+  casa: { label: "Nevera casa", short: "Casa", emoji: "🏠" },
+  pablo: { label: "Nevera Pablo", short: "Pablo", emoji: "👤" },
 };
 const NEVERA_KEY = "compra-nevera";
 let currentNevera = NEVERAS[localStorage.getItem(NEVERA_KEY)] ? localStorage.getItem(NEVERA_KEY) : "casa";
@@ -601,6 +597,25 @@ function closeCheckoutModal() {
 function renderCheckoutModal(groupedItems) {
   elements.checkoutList.innerHTML = "";
 
+  const bulk = document.createElement("li");
+  bulk.className = "checkout-bulk";
+  const bulkLabel = document.createElement("span");
+  bulkLabel.textContent = "¿A qué nevera va?";
+  bulk.append(bulkLabel);
+  for (const [nevera, info] of Object.entries(NEVERAS)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "checkout-bulk-button";
+    button.textContent = `Todo a ${info.short}`;
+    button.addEventListener("click", () => {
+      for (const row of elements.checkoutList.querySelectorAll(".checkout-row")) {
+        setRowNevera(row, nevera);
+      }
+    });
+    bulk.append(button);
+  }
+  elements.checkoutList.append(bulk);
+
   const categoriaNombres =
     categoriasMap.size > 0 ? Array.from(categoriasMap.keys()) : ["Otros"];
 
@@ -650,9 +665,32 @@ function renderCheckoutModal(groupedItems) {
     categoriaSelect.addEventListener("change", updateSuggestedDate);
     updateSuggestedDate();
 
+    const neveraToggle = document.createElement("div");
+    neveraToggle.className = "checkout-nevera";
+    neveraToggle.setAttribute("role", "group");
+    neveraToggle.setAttribute("aria-label", `Nevera para ${item.name}`);
+    for (const [nevera, info] of Object.entries(NEVERAS)) {
+      const option = document.createElement("button");
+      option.type = "button";
+      option.dataset.nevera = nevera;
+      option.textContent = `${info.emoji} ${info.short}`;
+      option.addEventListener("click", () => setRowNevera(row, nevera));
+      neveraToggle.append(option);
+    }
+
     fields.append(categoriaSelect, dateInput);
-    row.append(name, fields);
+    row.append(name, fields, neveraToggle);
+    setRowNevera(row, "casa");
     elements.checkoutList.append(row);
+  }
+}
+
+function setRowNevera(row, nevera) {
+  row.dataset.nevera = nevera;
+  for (const option of row.querySelectorAll(".checkout-nevera button")) {
+    const isActive = option.dataset.nevera === nevera;
+    option.classList.toggle("is-active", isActive);
+    option.setAttribute("aria-pressed", String(isActive));
   }
 }
 
@@ -678,6 +716,7 @@ async function handleCheckoutConfirm() {
       categoria_id: categoriaId,
       fecha_caducidad: fechaCaducidad,
       consumido: false,
+      nevera: row.dataset.nevera ?? "casa",
     });
   }
 

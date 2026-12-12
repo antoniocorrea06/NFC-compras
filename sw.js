@@ -1,6 +1,6 @@
 // Service worker: permite instalar la app y que abra rápido.
 // Sube CACHE_VERSION cada vez que cambies archivos para forzar la actualización.
-const CACHE_VERSION = "compra-v4";
+const CACHE_VERSION = "compra-v5";
 
 const APP_SHELL = [
   "./",
@@ -9,6 +9,7 @@ const APP_SHELL = [
   "./pwa.css",
   "./app.js",
   "./pin.js",
+  "./supabase-client.js",
   "./install.js",
   "./manifest.json",
   "./icons/icon-192.png",

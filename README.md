@@ -21,7 +21,8 @@ NFC-compras/
 ├── index.html            # Interfaz de la app
 ├── styles.css             # Estilos
 ├── app.js                  # Lógica de la app (añadir/eliminar productos, conexión a Supabase)
-├── pin.js                  # Pantalla de bloqueo con PIN
+├── pin.js                  # Pantalla de bloqueo con PIN familiar
+├── supabase-client.js      # Conexión a Supabase compartida
 ├── install.js              # Botón de instalar + registro del service worker
 ├── sw.js                   # Service worker (PWA)
 ├── manifest.json           # Manifiesto de la app instalable
@@ -54,14 +55,21 @@ NFC-compras/
 
 Si cambias archivos de la app, sube `CACHE_VERSION` en `sw.js` (p. ej. `compra-v2`) para que los móviles cojan la versión nueva.
 
-## PIN de acceso
+## PIN familiar
 
-- La primera vez en cada dispositivo pide crear un PIN de 4 cifras (y repetirlo).
-- Después lo pide al abrir la app y al volver a ella tras 5 min en segundo plano. 5 fallos → bloqueo de 30 s.
-- El PIN se guarda como hash en el propio dispositivo (`localStorage`). Si lo olvidas, borra los datos del sitio en el navegador; la lista no se pierde (está en Supabase).
+- Un único PIN de 4 cifras para toda la familia, guardado como hash en la tabla `ajustes` de Supabase (`clave = 'pin_hash'`).
+- Si no existe, el primero que abre la app lo crea. Desde la app no se puede cambiar ni borrar.
+- **Cambiar u olvidar el PIN:** borra la fila `pin_hash` de `ajustes` en el panel de Supabase; el siguiente que abra la app creará uno nuevo.
+- Se pide al abrir la app y al volver a ella tras 5 min en segundo plano. 5 fallos → bloqueo de 30 s.
 - Ajustes en `pin.js`: `PIN_LENGTH`, `RELOCK_MINUTES`, `MAX_ATTEMPTS`, `LOCKOUT_SECONDS`.
 
 > El PIN protege el acceso desde la app, pero la clave pública de Supabase está en `app.js` y las políticas RLS están abiertas: no es seguridad real frente a alguien con conocimientos técnicos.
+
+## Neveras
+
+- Dos neveras: **casa** y **Pablo** (columna `inventario.nevera`).
+- Al pulsar *Compra hecha* se elige a qué nevera va cada producto (o *Todo a Casa* / *Todo a Pablo*).
+- Los tápers se guardan en la nevera que esté seleccionada.
 
 ## Autor
 
