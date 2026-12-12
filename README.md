@@ -21,6 +21,12 @@ NFC-compras/
 ├── index.html            # Interfaz de la app
 ├── styles.css             # Estilos
 ├── app.js                  # Lógica de la app (añadir/eliminar productos, conexión a Supabase)
+├── pin.js                  # Pantalla de bloqueo con PIN
+├── install.js              # Botón de instalar + registro del service worker
+├── sw.js                   # Service worker (PWA)
+├── manifest.json           # Manifiesto de la app instalable
+├── pwa.css                 # Estilos del PIN y la instalación
+├── icons/                  # Iconos de la app
 ├── supabase-setup.sql    # Script SQL para crear la tabla/estructura en Supabase
 └── README.md
 ```
@@ -40,6 +46,22 @@ NFC-compras/
 1. Aloja los archivos en un hosting estático (GitHub Pages, Vercel, Netlify...) para tener una URL pública.
 2. Graba esa URL en una etiqueta NFC con cualquier app de escritura NFC.
 3. Coloca la etiqueta en un sitio accesible (ej. la nevera) y acércale el móvil para abrir la lista al instante.
+
+## Instalar en el móvil (PWA)
+
+- **Android (Chrome):** botón `📲 Instalar app` → Instalar.
+- **iPhone (Safari):** el botón `📲 Instalar app` muestra los pasos: Compartir → Añadir a pantalla de inicio.
+
+Si cambias archivos de la app, sube `CACHE_VERSION` en `sw.js` (p. ej. `compra-v2`) para que los móviles cojan la versión nueva.
+
+## PIN de acceso
+
+- La primera vez en cada dispositivo pide crear un PIN de 4 cifras (y repetirlo).
+- Después lo pide al abrir la app y al volver a ella tras 5 min en segundo plano. 5 fallos → bloqueo de 30 s.
+- El PIN se guarda como hash en el propio dispositivo (`localStorage`). Si lo olvidas, borra los datos del sitio en el navegador; la lista no se pierde (está en Supabase).
+- Ajustes en `pin.js`: `PIN_LENGTH`, `RELOCK_MINUTES`, `MAX_ATTEMPTS`, `LOCKOUT_SECONDS`.
+
+> El PIN protege el acceso desde la app, pero la clave pública de Supabase está en `app.js` y las políticas RLS están abiertas: no es seguridad real frente a alguien con conocimientos técnicos.
 
 ## Autor
 

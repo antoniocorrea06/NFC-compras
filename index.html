@@ -2,8 +2,19 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Lista de la compra</title>
+
+    <!-- App instalable (PWA) -->
+    <link rel="manifest" href="./manifest.json" />
+    <meta name="theme-color" content="#2d6a4f" />
+    <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Compra" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -11,11 +22,42 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./pwa.css" />
   </head>
-  <body>
+  <body class="is-locked">
+    <!-- Pantalla de PIN (visible por defecto hasta desbloquear) -->
+    <div id="lock-screen" class="lock-screen" role="dialog" aria-modal="true" aria-labelledby="lock-title">
+      <div class="lock-panel">
+        <img class="lock-logo" src="./icons/icon-192.png" alt="" />
+        <h2 id="lock-title">Introduce tu PIN</h2>
+        <p id="lock-subtitle" class="lock-subtitle"></p>
+        <div id="lock-dots" class="lock-dots" aria-hidden="true"></div>
+        <p id="lock-error" class="lock-error" aria-live="assertive"></p>
+        <div id="lock-keypad" class="lock-keypad">
+          <button type="button" data-key="1">1</button>
+          <button type="button" data-key="2">2</button>
+          <button type="button" data-key="3">3</button>
+          <button type="button" data-key="4">4</button>
+          <button type="button" data-key="5">5</button>
+          <button type="button" data-key="6">6</button>
+          <button type="button" data-key="7">7</button>
+          <button type="button" data-key="8">8</button>
+          <button type="button" data-key="9">9</button>
+          <span></span>
+          <button type="button" data-key="0">0</button>
+          <button type="button" data-key="back" class="lock-key-back" aria-label="Borrar">⌫</button>
+        </div>
+      </div>
+    </div>
+
     <main class="app-shell">
       <section class="panel">
-        <p class="eyebrow">Plan semanal</p>
+        <div class="top-row">
+          <p class="eyebrow">Plan semanal</p>
+          <button id="install-button" class="install-button hidden" type="button">
+            📲 Instalar app
+          </button>
+        </div>
         <div class="heading-row">
           <div>
             <h1>Compra de la semana que viene</h1>
@@ -107,6 +149,25 @@
       </div>
     </div>
 
-    <script type="module" src="./app.js"></script>
+    <div id="install-modal" class="modal-overlay hidden">
+      <div class="modal-panel">
+        <h2>Instalar en el móvil</h2>
+        <p class="modal-subtitle">
+          Así tendrás la lista con su propio icono, a pantalla completa, como una app más.
+        </p>
+        <ol id="install-steps" class="install-steps"></ol>
+        <div class="modal-actions">
+          <button id="install-close" class="checkout-confirm" type="button">Entendido</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./install.js"></script>
+    <script type="module">
+      // La app (y los datos de Supabase) solo se cargan tras meter el PIN
+      import { waitForUnlock } from "./pin.js";
+      await waitForUnlock();
+      await import("./app.js");
+    </script>
   </body>
 </html>
