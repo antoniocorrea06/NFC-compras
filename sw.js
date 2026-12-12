@@ -1,6 +1,6 @@
 // Service worker: permite instalar la app y que abra rápido.
 // Sube CACHE_VERSION cada vez que cambies archivos para forzar la actualización.
-const CACHE_VERSION = "compra-v1";
+const CACHE_VERSION = "compra-v2";
 
 const APP_SHELL = [
   "./",

@@ -99,6 +99,20 @@ const COMMON_ITEMS = [
   { name: "Tapers de comida", emoji: "🍱", color: "#e7f3de", categoria: "Tapers" },
 ];
 
+// Aspecto de cada categoría en el selector (mismo nombre que en COMMON_ITEMS)
+const CATEGORY_META = {
+  "Lácteos frescos": { label: "Lácteos", emoji: "🥛", color: "#E3EFFB" },
+  "Huevos": { label: "Huevos", emoji: "🥚", color: "#FBF1D3" },
+  "Frutas y verduras": { label: "Fruta y verdura", emoji: "🥦", color: "#E3F3D8" },
+  "Carnes y pescado frescos": { label: "Carne y pescado", emoji: "🥩", color: "#FBE2DD" },
+  "Embutidos": { label: "Embutidos", emoji: "🌭", color: "#F9E0D3" },
+  "Congelados": { label: "Congelados", emoji: "🧊", color: "#DDF1F6" },
+  "Conservas y no perecederos": { label: "Despensa", emoji: "🥫", color: "#F8EBCF" },
+  "Otros": { label: "Pan y bebidas", emoji: "🍞", color: "#F6E6D6" },
+  "Sin caducidad": { label: "Limpieza e higiene", emoji: "🧴", color: "#E6E9F8" },
+  "Tapers": { label: "Tapers", emoji: "🍱", color: "#E3F3D8" },
+};
+
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const elements = {
@@ -126,6 +140,7 @@ const nextWeekStart = getNextWeekStart();
 // Estado en memoria
 let categoriasMap = new Map(); // nombre -> { id, dias }
 let latestGroupedItems = [];
+let selectedCategory = null; // categoría abierta en el selector
 
 elements.weekLabel.textContent = formatWeekLabel(nextWeekStart);
 
@@ -188,8 +203,8 @@ async function loadItems() {
 
   latestGroupedItems = groupItems(data ?? []);
   renderList(latestGroupedItems);
+  renderQuickPicks();
   setStatus("");
-  elements.input.focus();
 }
 
 async function handleAddItem(event) {
@@ -303,27 +318,111 @@ function renderList(groupedItems) {
 
 function renderQuickPicks() {
   elements.quickPicks.innerHTML = "";
+  elements.quickPicks.classList.toggle("is-products", selectedCategory !== null);
 
-  for (const item of COMMON_ITEMS) {
+  if (selectedCategory === null) {
+    renderCategoryGrid();
+  } else {
+    renderCategoryProducts(selectedCategory);
+  }
+}
+
+function getQuantityInList(name) {
+  const key = normalizeItemName(name);
+  return latestGroupedItems.find((item) => normalizeItemName(item.name) === key)?.quantity ?? 0;
+}
+
+function renderCategoryGrid() {
+  const categorias = [...new Set(COMMON_ITEMS.map((item) => item.categoria))];
+
+  for (const categoria of categorias) {
+    const meta = CATEGORY_META[categoria] ?? { label: categoria, emoji: "🛒", color: "#F3EDE4" };
+    const productos = COMMON_ITEMS.filter((item) => item.categoria === categoria);
+    const enLista = productos.reduce((total, item) => total + getQuantityInList(item.name), 0);
+
     const button = document.createElement("button");
-    button.className = "quick-pick";
     button.type = "button";
+    button.className = "category-tile";
+    button.style.background = meta.color;
 
-    const image = document.createElement("img");
-    image.className = "quick-pick-image";
-    image.src = createItemImage(item);
-    image.alt = item.name;
+    const emoji = document.createElement("span");
+    emoji.className = "category-emoji";
+    emoji.setAttribute("aria-hidden", "true");
+    emoji.textContent = meta.emoji;
 
     const name = document.createElement("span");
-    name.className = "quick-pick-name";
+    name.className = "category-name";
+    name.textContent = meta.label;
+
+    const count = document.createElement("span");
+    count.className = "category-count";
+    count.textContent = `${productos.length} producto${productos.length === 1 ? "" : "s"}`;
+
+    button.append(emoji, name, count);
+
+    if (enLista > 0) {
+      const badge = document.createElement("span");
+      badge.className = "tile-badge";
+      badge.textContent = enLista;
+      badge.setAttribute("aria-label", `${enLista} en la lista`);
+      button.append(badge);
+    }
+
+    button.addEventListener("click", () => {
+      selectedCategory = categoria;
+      renderQuickPicks();
+      elements.quickPicks.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    elements.quickPicks.append(button);
+  }
+}
+
+function renderCategoryProducts(categoria) {
+  const meta = CATEGORY_META[categoria] ?? { label: categoria, emoji: "🛒", color: "#F3EDE4" };
+
+  const header = document.createElement("div");
+  header.className = "category-header";
+
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "category-back";
+  back.setAttribute("aria-label", "Volver a las categorías");
+  back.textContent = "←";
+  back.addEventListener("click", () => {
+    selectedCategory = null;
+    renderQuickPicks();
+  });
+
+  const title = document.createElement("h3");
+  title.className = "category-title";
+  title.textContent = `${meta.emoji} ${meta.label}`;
+
+  header.append(back, title);
+  elements.quickPicks.append(header);
+
+  for (const item of COMMON_ITEMS.filter((product) => product.categoria === categoria)) {
+    const quantity = getQuantityInList(item.name);
+
+    const button = document.createElement("button");
+    button.className = "product-tile";
+    button.type = "button";
+    button.style.background = meta.color;
+    button.setAttribute("aria-label", `Añadir ${item.name}`);
+
+    const emoji = document.createElement("span");
+    emoji.className = "product-emoji";
+    emoji.setAttribute("aria-hidden", "true");
+    emoji.textContent = item.emoji;
+
+    const name = document.createElement("span");
+    name.className = "product-name";
     name.textContent = item.name;
 
-    const addBadge = document.createElement("span");
-    addBadge.className = "quick-pick-add";
-    addBadge.setAttribute("aria-hidden", "true");
-    addBadge.textContent = "+";
+    const badge = document.createElement("span");
+    badge.className = quantity > 0 ? "tile-badge" : "tile-badge is-empty";
+    badge.textContent = quantity > 0 ? quantity : "+";
 
-    button.append(image, name, addBadge);
+    button.append(emoji, name, badge);
     button.addEventListener("click", () => addItem(item.name));
     elements.quickPicks.append(button);
   }
@@ -373,17 +472,6 @@ function formatWeekLabel(weekStart) {
   });
 
   return `Semana del ${formatter.format(start)} al ${formatter.format(end)}`;
-}
-
-function createItemImage(item) {
-  const svg = `
-    <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
-      <rect width="96" height="96" rx="24" fill="${item.color}" />
-      <text x="48" y="58" text-anchor="middle" font-size="40">${item.emoji}</text>
-    </svg>
-  `;
-
-  return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
 }
 
 function groupItems(items) {

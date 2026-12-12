@@ -7,7 +7,7 @@
 
     <!-- App instalable (PWA) -->
     <link rel="manifest" href="./manifest.json" />
-    <meta name="theme-color" content="#2d6a4f" />
+    <meta name="theme-color" content="#e8590c" />
     <link rel="icon" type="image/png" href="./icons/icon-192.png" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
@@ -60,7 +60,7 @@
         </div>
         <div class="heading-row">
           <div>
-            <h1>Compra de la semana que viene</h1>
+            <h1>Lista de la compra</h1>
             <p id="week-label" class="subheading"></p>
           </div>
           <button id="clear-button" class="clear-button" type="button">
@@ -70,32 +70,11 @@
 
         <div id="expiry-banner" class="expiry-banner hidden"></div>
 
-        <nav class="tabs" role="tablist">
-          <button
-            id="tab-compra"
-            class="tab-button is-active"
-            type="button"
-            role="tab"
-            aria-selected="true"
-          >
-            🛒 Compra
-          </button>
-          <button
-            id="tab-nevera"
-            class="tab-button"
-            type="button"
-            role="tab"
-            aria-selected="false"
-          >
-            🧊 Nevera
-          </button>
-        </nav>
-
         <section id="view-compra" class="tab-view">
           <section class="quick-picks">
             <div class="section-heading">
-              <h2>Productos habituales</h2>
-              <p>Toca para añadirlos al momento.</p>
+              <h2>¿Qué falta?</h2>
+              <p>Elige una categoría y toca lo que haya que comprar.</p>
             </div>
             <div id="quick-picks-list" class="quick-picks-list"></div>
           </section>
@@ -117,6 +96,10 @@
 
           <p id="status" class="status" aria-live="polite"></p>
 
+          <div class="section-heading list-heading">
+            <h2>En tu lista</h2>
+          </div>
+
           <ul id="shopping-list" class="shopping-list"></ul>
         </section>
 
@@ -129,6 +112,17 @@
         </section>
       </section>
     </main>
+
+    <nav class="tabbar" role="tablist" aria-label="Secciones">
+      <button id="tab-compra" class="tab-button is-active" type="button" role="tab" aria-selected="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2-8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>
+        Compra
+      </button>
+      <button id="tab-nevera" class="tab-button" type="button" role="tab" aria-selected="false">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M5 10h14M9 6v1.5M9 13v3"/></svg>
+        Nevera
+      </button>
+    </nav>
 
     <div id="checkout-modal" class="modal-overlay hidden">
       <div class="modal-panel">
