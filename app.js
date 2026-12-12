@@ -11,106 +11,128 @@ const INVENTARIO_TABLE = "inventario";
 const DIAS_AVISO_CADUCIDAD = 2;
 
 // Cada producto habitual lleva ya asignada su categoría (debe coincidir
-// exactamente con el "nombre" de la tabla `categorias` en Supabase).
+// exactamente con el "nombre" de la tabla `categorias` en Supabase, que es
+// la que da la caducidad por defecto).
 const COMMON_ITEMS = [
-  // Lácteos frescos
-  { name: "Queso Philadelphia", emoji: "🧀", color: "#f8efe2", categoria: "Lácteos frescos" },
-  { name: "Leche", emoji: "🥛", color: "#eef6fb", categoria: "Lácteos frescos" },
-  { name: "Yogures", emoji: "🥣", color: "#f3edf8", categoria: "Lácteos frescos" },
-  { name: "Mantequilla", emoji: "🧈", color: "#fdf3d9", categoria: "Lácteos frescos" },
-  { name: "Queso rallado", emoji: "🧀", color: "#f8efe2", categoria: "Lácteos frescos" },
-  { name: "Nata", emoji: "🥛", color: "#eef6fb", categoria: "Lácteos frescos" },
+  // Lácteos y huevos
+  { name: "Queso Philadelphia", emoji: "🧀", categoria: "Lácteos frescos" },
+  { name: "Leche", emoji: "🥛", categoria: "Lácteos frescos" },
+  { name: "Yogures", emoji: "🥣", categoria: "Lácteos frescos" },
+  { name: "Cuajada", emoji: "🍮", categoria: "Lácteos frescos" },
+  { name: "Mantequilla", emoji: "🧈", categoria: "Lácteos frescos" },
+  { name: "Queso rallado", emoji: "🧀", categoria: "Lácteos frescos" },
+  { name: "Queso en lonchas", emoji: "🧀", categoria: "Lácteos frescos" },
+  { name: "Nata", emoji: "🥛", categoria: "Lácteos frescos" },
+  { name: "Huevos", emoji: "🥚", categoria: "Huevos" },
 
-  // Huevos
-  { name: "Huevos", emoji: "🥚", color: "#f9f3df", categoria: "Huevos" },
-
-  // Carnes y pescado frescos
-  { name: "Pechuga de pollo", emoji: "🍗", color: "#f8e8dd", categoria: "Carnes y pescado frescos" },
-  { name: "Carne picada", emoji: "🥩", color: "#f7e2df", categoria: "Carnes y pescado frescos" },
-  { name: "Filetes de ternera", emoji: "🥩", color: "#f7e2df", categoria: "Carnes y pescado frescos" },
-  { name: "Lomo de cerdo", emoji: "🥩", color: "#f7e2df", categoria: "Carnes y pescado frescos" },
-  { name: "Salmón", emoji: "🐟", color: "#e4f0f7", categoria: "Carnes y pescado frescos" },
-  { name: "Merluza", emoji: "🐟", color: "#e4f0f7", categoria: "Carnes y pescado frescos" },
-  { name: "Gambas", emoji: "🦐", color: "#e4f0f7", categoria: "Carnes y pescado frescos" },
+  // Carne y pescado
+  { name: "Pechuga de pollo", emoji: "🍗", categoria: "Carnes y pescado frescos" },
+  { name: "Carne picada", emoji: "🥩", categoria: "Carnes y pescado frescos" },
+  { name: "Filetes de ternera", emoji: "🥩", categoria: "Carnes y pescado frescos" },
+  { name: "Hamburguesas", emoji: "🍔", categoria: "Carnes y pescado frescos" },
+  { name: "Salchichas", emoji: "🌭", categoria: "Carnes y pescado frescos" },
+  { name: "Salmón", emoji: "🐟", categoria: "Carnes y pescado frescos" },
+  { name: "Merluza", emoji: "🐟", categoria: "Carnes y pescado frescos" },
 
   // Embutidos
-  { name: "Chorizo", emoji: "🌭", color: "#f6dfd6", categoria: "Embutidos" },
-  { name: "Jamón cocido", emoji: "🍖", color: "#f6dfd6", categoria: "Embutidos" },
-  { name: "Jamón serrano", emoji: "🍖", color: "#f6dfd6", categoria: "Embutidos" },
+  { name: "Jamón cocido", emoji: "🍖", categoria: "Embutidos" },
+  { name: "Jamón serrano", emoji: "🍖", categoria: "Embutidos" },
+  { name: "Bacon", emoji: "🥓", categoria: "Embutidos" },
 
-  // Frutas y verduras
-  { name: "Platano", emoji: "🍌", color: "#fbf2bf", categoria: "Frutas y verduras" },
-  { name: "Manzana", emoji: "🍎", color: "#fde7e2", categoria: "Frutas y verduras" },
-  { name: "Naranja", emoji: "🍊", color: "#fbe6d3", categoria: "Frutas y verduras" },
-  { name: "Fresas", emoji: "🍓", color: "#fde2e6", categoria: "Frutas y verduras" },
-  { name: "Uvas", emoji: "🍇", color: "#ede2f5", categoria: "Frutas y verduras" },
-  { name: "Limón", emoji: "🍋", color: "#fbf5cf", categoria: "Frutas y verduras" },
-  { name: "Sandía", emoji: "🍉", color: "#fde2e2", categoria: "Frutas y verduras" },
-  { name: "Aguacate", emoji: "🥑", color: "#ebf5df", categoria: "Frutas y verduras" },
-  { name: "Tomate", emoji: "🍅", color: "#fde7e2", categoria: "Frutas y verduras" },
-  { name: "Lechuga", emoji: "🥬", color: "#e7f3de", categoria: "Frutas y verduras" },
-  { name: "Cebolla", emoji: "🧅", color: "#f4e9e4", categoria: "Frutas y verduras" },
-  { name: "Patata", emoji: "🥔", color: "#f2e8d8", categoria: "Frutas y verduras" },
-  { name: "Zanahoria", emoji: "🥕", color: "#fbe6d0", categoria: "Frutas y verduras" },
-  { name: "Pimiento", emoji: "🫑", color: "#e7f3de", categoria: "Frutas y verduras" },
-  { name: "Pepino", emoji: "🥒", color: "#e7f3de", categoria: "Frutas y verduras" },
-  { name: "Ajo", emoji: "🧄", color: "#f2f2ef", categoria: "Frutas y verduras" },
-  { name: "Calabacín", emoji: "🥒", color: "#e7f3de", categoria: "Frutas y verduras" },
-  { name: "Champiñones", emoji: "🍄", color: "#f2e8de", categoria: "Frutas y verduras" },
+  // Fruta y verdura
+  { name: "Plátano", emoji: "🍌", categoria: "Frutas y verduras" },
+  { name: "Manzana", emoji: "🍎", categoria: "Frutas y verduras" },
+  { name: "Naranja", emoji: "🍊", categoria: "Frutas y verduras" },
+  { name: "Fresas", emoji: "🍓", categoria: "Frutas y verduras" },
+  { name: "Uvas", emoji: "🍇", categoria: "Frutas y verduras" },
+  { name: "Limón", emoji: "🍋", categoria: "Frutas y verduras" },
+  { name: "Sandía", emoji: "🍉", categoria: "Frutas y verduras" },
+  { name: "Aguacate", emoji: "🥑", categoria: "Frutas y verduras" },
+  { name: "Tomate", emoji: "🍅", categoria: "Frutas y verduras" },
+  { name: "Lechuga", emoji: "🥬", categoria: "Frutas y verduras" },
+  { name: "Cebolla", emoji: "🧅", categoria: "Frutas y verduras" },
+  { name: "Patata", emoji: "🥔", categoria: "Frutas y verduras" },
+  { name: "Zanahoria", emoji: "🥕", categoria: "Frutas y verduras" },
+  { name: "Pimiento", emoji: "🫑", categoria: "Frutas y verduras" },
+  { name: "Pepino", emoji: "🥒", categoria: "Frutas y verduras" },
+  { name: "Ajo", emoji: "🧄", categoria: "Frutas y verduras" },
+  { name: "Calabacín", emoji: "🥒", categoria: "Frutas y verduras" },
+  { name: "Champiñones", emoji: "🍄", categoria: "Frutas y verduras" },
 
   // Congelados
-  { name: "Verdura congelada", emoji: "🧊", color: "#e3f2f7", categoria: "Congelados" },
-  { name: "Pescado congelado", emoji: "🧊", color: "#e3f2f7", categoria: "Congelados" },
-  { name: "Helado", emoji: "🍨", color: "#e3f2f7", categoria: "Congelados" },
+  { name: "Pizza", emoji: "🍕", categoria: "Congelados" },
+  { name: "Patatas fritas congeladas", emoji: "🍟", categoria: "Congelados" },
+  { name: "Croquetas", emoji: "🧆", categoria: "Congelados" },
+  { name: "Varitas de merluza", emoji: "🐟", categoria: "Congelados" },
+  { name: "Helado", emoji: "🍨", categoria: "Congelados" },
 
-  // Conservas y no perecederos
-  { name: "Pasta", emoji: "🍝", color: "#f9edcf", categoria: "Conservas y no perecederos" },
-  { name: "Arroz", emoji: "🍚", color: "#f5f1e8", categoria: "Conservas y no perecederos" },
-  { name: "Harina", emoji: "🌾", color: "#f5f1e8", categoria: "Conservas y no perecederos" },
-  { name: "Legumbres", emoji: "🫘", color: "#f2e8de", categoria: "Conservas y no perecederos" },
-  { name: "Aceite de oliva", emoji: "🫒", color: "#eef3d8", categoria: "Conservas y no perecederos" },
-  { name: "Sal", emoji: "🧂", color: "#f2f2ef", categoria: "Conservas y no perecederos" },
-  { name: "Azúcar", emoji: "🍬", color: "#f2f2ef", categoria: "Conservas y no perecederos" },
-  { name: "Atun", emoji: "🐟", color: "#e4f0f7", categoria: "Conservas y no perecederos" },
-  { name: "Tomate frito", emoji: "🥫", color: "#f2e8de", categoria: "Conservas y no perecederos" },
-  { name: "Conservas de pescado", emoji: "🥫", color: "#f2e8de", categoria: "Conservas y no perecederos" },
-  { name: "Maíz en lata", emoji: "🥫", color: "#f2e8de", categoria: "Conservas y no perecederos" },
+  // Despensa
+  { name: "Pasta", emoji: "🍝", categoria: "Conservas y no perecederos" },
+  { name: "Arroz", emoji: "🍚", categoria: "Conservas y no perecederos" },
+  { name: "Harina", emoji: "🌾", categoria: "Conservas y no perecederos" },
+  { name: "Legumbres", emoji: "🫘", categoria: "Conservas y no perecederos" },
+  { name: "Aceite de oliva", emoji: "🫒", categoria: "Conservas y no perecederos" },
+  { name: "Aceite de girasol", emoji: "🌻", categoria: "Conservas y no perecederos" },
+  { name: "Vinagre", emoji: "🍶", categoria: "Conservas y no perecederos" },
+  { name: "Sal", emoji: "🧂", categoria: "Conservas y no perecederos" },
+  { name: "Azúcar", emoji: "🍬", categoria: "Conservas y no perecederos" },
+  { name: "Especias", emoji: "🌶️", categoria: "Conservas y no perecederos" },
+  { name: "Caldo", emoji: "🍲", categoria: "Conservas y no perecederos" },
+  { name: "Atún", emoji: "🐟", categoria: "Conservas y no perecederos" },
+  { name: "Tomate frito", emoji: "🥫", categoria: "Conservas y no perecederos" },
+  { name: "Conservas de pescado", emoji: "🥫", categoria: "Conservas y no perecederos" },
+  { name: "Maíz en lata", emoji: "🌽", categoria: "Conservas y no perecederos" },
+  { name: "Aceitunas", emoji: "🫒", categoria: "Conservas y no perecederos" },
+  { name: "Colacao", emoji: "🍫", categoria: "Conservas y no perecederos" },
+  { name: "Mermelada", emoji: "🍓", categoria: "Conservas y no perecederos" },
+  { name: "Patatas fritas", emoji: "🥔", categoria: "Conservas y no perecederos" },
+  { name: "Frutos secos", emoji: "🥜", categoria: "Conservas y no perecederos" },
 
-  // Otros (panadería, bebidas...)
-  { name: "Pan", emoji: "🍞", color: "#f9ead7", categoria: "Otros" },
-  { name: "Pan de molde", emoji: "🍞", color: "#f9ead7", categoria: "Otros" },
-  { name: "Bollería", emoji: "🥐", color: "#f9ead7", categoria: "Otros" },
-  { name: "Agua", emoji: "💧", color: "#e3f5f8", categoria: "Otros" },
-  { name: "Cafe", emoji: "☕", color: "#efe2d8", categoria: "Otros" },
-  { name: "Zumo", emoji: "🧃", color: "#fbe6d3", categoria: "Otros" },
-  { name: "Vino", emoji: "🍷", color: "#f3e2e6", categoria: "Otros" },
-  { name: "Cerveza", emoji: "🍺", color: "#f9edcf", categoria: "Otros" },
+  // Pan y bebidas
+  { name: "Pan", emoji: "🥖", categoria: "Otros" },
+  { name: "Tostadas", emoji: "🍞", categoria: "Otros" },
+  { name: "Agua", emoji: "💧", categoria: "Otros" },
+  { name: "Café", emoji: "☕", categoria: "Otros" },
+  { name: "Zumo", emoji: "🧃", categoria: "Otros" },
+  { name: "Refrescos", emoji: "🥤", categoria: "Otros" },
+  { name: "Vino", emoji: "🍷", categoria: "Otros" },
+  { name: "Cerveza", emoji: "🍺", categoria: "Otros" },
 
-  // Sin caducidad (higiene y limpieza)
-  { name: "Papel higienico", emoji: "🧻", color: "#f2f2ef", categoria: "Sin caducidad" },
-  { name: "Detergente", emoji: "🧴", color: "#e3f2f7", categoria: "Sin caducidad" },
-  { name: "Servilletas", emoji: "🧻", color: "#f2f2ef", categoria: "Sin caducidad" },
-  { name: "Desodorante", emoji: "🧴", color: "#e3f2f7", categoria: "Sin caducidad" },
-  { name: "Champú", emoji: "🧴", color: "#e3f2f7", categoria: "Sin caducidad" },
-  { name: "Gel de ducha", emoji: "🧴", color: "#e3f2f7", categoria: "Sin caducidad" },
-  { name: "Pasta de dientes", emoji: "🧴", color: "#e3f2f7", categoria: "Sin caducidad" },
-
-  // Tapers
-  { name: "Tapers de comida", emoji: "🍱", color: "#e7f3de", categoria: "Tapers" },
+  // Limpieza e higiene
+  { name: "Papel higiénico", emoji: "🧻", categoria: "Sin caducidad" },
+  { name: "Papel de cocina", emoji: "🧻", categoria: "Sin caducidad" },
+  { name: "Servilletas", emoji: "🧻", categoria: "Sin caducidad" },
+  { name: "Pañuelos", emoji: "🤧", categoria: "Sin caducidad" },
+  { name: "Detergente", emoji: "🧴", categoria: "Sin caducidad" },
+  { name: "Suavizante", emoji: "🧴", categoria: "Sin caducidad" },
+  { name: "Lavavajillas", emoji: "🧽", categoria: "Sin caducidad" },
+  { name: "Lejía", emoji: "🧴", categoria: "Sin caducidad" },
+  { name: "Friegasuelos", emoji: "🪣", categoria: "Sin caducidad" },
+  { name: "Estropajos", emoji: "🧽", categoria: "Sin caducidad" },
+  { name: "Bolsas de basura", emoji: "🗑️", categoria: "Sin caducidad" },
+  { name: "Papel de aluminio y film", emoji: "📦", categoria: "Sin caducidad" },
+  { name: "Gel de ducha", emoji: "🧴", categoria: "Sin caducidad" },
+  { name: "Champú", emoji: "🧴", categoria: "Sin caducidad" },
+  { name: "Desodorante", emoji: "🧴", categoria: "Sin caducidad" },
+  { name: "Pasta de dientes", emoji: "🪥", categoria: "Sin caducidad" },
+  { name: "Cepillo de dientes", emoji: "🪥", categoria: "Sin caducidad" },
+  { name: "Compresas y tampones", emoji: "🩹", categoria: "Sin caducidad" },
 ];
 
 // Aspecto de cada categoría en el selector (mismo nombre que en COMMON_ITEMS)
+// "Huevos" se muestra dentro de Lácteos, pero conserva su propia caducidad.
+const DISPLAY_GROUP = { Huevos: "Lácteos frescos" };
+const TAPER_PREFIX = "Taper: ";
+
 const CATEGORY_META = {
-  "Lácteos frescos": { label: "Lácteos", emoji: "🥛", color: "#E3EFFB" },
-  "Huevos": { label: "Huevos", emoji: "🥚", color: "#FBF1D3" },
+  "Lácteos frescos": { label: "Lácteos y huevos", emoji: "🥛", color: "#E3EFFB" },
   "Frutas y verduras": { label: "Fruta y verdura", emoji: "🥦", color: "#E3F3D8" },
   "Carnes y pescado frescos": { label: "Carne y pescado", emoji: "🥩", color: "#FBE2DD" },
-  "Embutidos": { label: "Embutidos", emoji: "🌭", color: "#F9E0D3" },
+  "Embutidos": { label: "Embutidos", emoji: "🥓", color: "#F9E0D3" },
   "Congelados": { label: "Congelados", emoji: "🧊", color: "#DDF1F6" },
   "Conservas y no perecederos": { label: "Despensa", emoji: "🥫", color: "#F8EBCF" },
-  "Otros": { label: "Pan y bebidas", emoji: "🍞", color: "#F6E6D6" },
+  "Otros": { label: "Pan y bebidas", emoji: "🥖", color: "#F6E6D6" },
   "Sin caducidad": { label: "Limpieza e higiene", emoji: "🧴", color: "#E6E9F8" },
-  "Tapers": { label: "Tapers", emoji: "🍱", color: "#E3F3D8" },
 };
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -125,6 +147,10 @@ const elements = {
   weekLabel: document.querySelector("#week-label"),
   expiryBanner: document.querySelector("#expiry-banner"),
   inventoryList: document.querySelector("#inventory-list"),
+  taperList: document.querySelector("#taper-list"),
+  taperForm: document.querySelector("#taper-form"),
+  taperInput: document.querySelector("#taper-input"),
+  taperDate: document.querySelector("#taper-date"),
   checkoutModal: document.querySelector("#checkout-modal"),
   checkoutList: document.querySelector("#checkout-list"),
   checkoutConfirm: document.querySelector("#checkout-confirm"),
@@ -145,6 +171,7 @@ let selectedCategory = null; // categoría abierta en el selector
 elements.weekLabel.textContent = formatWeekLabel(nextWeekStart);
 
 elements.form.addEventListener("submit", handleAddItem);
+elements.taperForm.addEventListener("submit", handleAddTaper);
 elements.clearButton.addEventListener("click", handleCheckoutOpen);
 elements.checkoutCancel.addEventListener("click", closeCheckoutModal);
 elements.checkoutConfirm.addEventListener("click", handleCheckoutConfirm);
@@ -327,17 +354,21 @@ function renderQuickPicks() {
   }
 }
 
+function getDisplayGroup(item) {
+  return DISPLAY_GROUP[item.categoria] ?? item.categoria;
+}
+
 function getQuantityInList(name) {
   const key = normalizeItemName(name);
   return latestGroupedItems.find((item) => normalizeItemName(item.name) === key)?.quantity ?? 0;
 }
 
 function renderCategoryGrid() {
-  const categorias = [...new Set(COMMON_ITEMS.map((item) => item.categoria))];
+  const categorias = [...new Set(COMMON_ITEMS.map(getDisplayGroup))];
 
   for (const categoria of categorias) {
     const meta = CATEGORY_META[categoria] ?? { label: categoria, emoji: "🛒", color: "#F3EDE4" };
-    const productos = COMMON_ITEMS.filter((item) => item.categoria === categoria);
+    const productos = COMMON_ITEMS.filter((item) => getDisplayGroup(item) === categoria);
     const enLista = productos.reduce((total, item) => total + getQuantityInList(item.name), 0);
 
     const button = document.createElement("button");
@@ -400,7 +431,7 @@ function renderCategoryProducts(categoria) {
   header.append(back, title);
   elements.quickPicks.append(header);
 
-  for (const item of COMMON_ITEMS.filter((product) => product.categoria === categoria)) {
+  for (const item of COMMON_ITEMS.filter((product) => getDisplayGroup(product) === categoria)) {
     const quantity = getQuantityInList(item.name);
 
     const button = document.createElement("button");
@@ -502,6 +533,9 @@ function normalizeItemName(name) {
 }
 
 function getItemEmoji(name) {
+  if (name.startsWith(TAPER_PREFIX)) {
+    return "🍱";
+  }
   const key = normalizeItemName(name);
   const found = COMMON_ITEMS.find((item) => normalizeItemName(item.name) === key);
   return found?.emoji ?? "🛒";
@@ -682,7 +716,17 @@ async function refreshInventory() {
     diasRestantes: item.fecha_caducidad ? diasHastaCaducidad(item.fecha_caducidad) : null,
   }));
 
-  renderInventoryList(items);
+  renderInventoryList(
+    elements.taperList,
+    items.filter((item) => item.nombre.startsWith(TAPER_PREFIX)),
+    "No hay tápers guardados."
+  );
+  renderInventoryList(
+    elements.inventoryList,
+    items.filter((item) => !item.nombre.startsWith(TAPER_PREFIX)),
+    "Todavía no tienes nada guardado en el inventario."
+  );
+  resetTaperDate();
   renderExpiryBanner(
     items.filter((item) => item.diasRestantes !== null && item.diasRestantes <= DIAS_AVISO_CADUCIDAD)
   );
@@ -696,14 +740,14 @@ function diasHastaCaducidad(fechaCaducidad) {
   return Math.ceil((caducidad - hoy) / (1000 * 60 * 60 * 24));
 }
 
-function renderInventoryList(items) {
-  elements.inventoryList.innerHTML = "";
+function renderInventoryList(listElement, items, emptyText) {
+  listElement.innerHTML = "";
 
   if (items.length === 0) {
     const emptyState = document.createElement("li");
     emptyState.className = "empty-state";
-    emptyState.textContent = "Todavía no tienes nada guardado en el inventario.";
-    elements.inventoryList.append(emptyState);
+    emptyState.textContent = emptyText;
+    listElement.append(emptyState);
     return;
   }
 
@@ -719,7 +763,9 @@ function renderInventoryList(items) {
 
     const name = document.createElement("span");
     name.className = "inventory-item-name";
-    name.textContent = `${getItemEmoji(item.nombre)} ${item.nombre}`;
+    const isTaper = item.nombre.startsWith(TAPER_PREFIX);
+    const nombreVisible = isTaper ? item.nombre.slice(TAPER_PREFIX.length) : item.nombre;
+    name.textContent = `${getItemEmoji(item.nombre)} ${nombreVisible}`;
 
     const meta = document.createElement("span");
     meta.className = "inventory-item-meta";
@@ -730,12 +776,53 @@ function renderInventoryList(items) {
     const consumeButton = document.createElement("button");
     consumeButton.className = "inventory-consume";
     consumeButton.type = "button";
-    consumeButton.textContent = "Consumido";
+    consumeButton.textContent = isTaper ? "Comido" : "Consumido";
     consumeButton.addEventListener("click", () => handleMarkConsumed(item.id));
 
     row.append(info, consumeButton);
-    elements.inventoryList.append(row);
+    listElement.append(row);
   }
+}
+
+/* -------------------------------- Tápers -------------------------------- */
+
+function getTaperDias() {
+  return categoriasMap.get("Tapers")?.dias ?? 4;
+}
+
+function resetTaperDate() {
+  if (!elements.taperDate.value) {
+    elements.taperDate.value = toDateInputValue(addDays(new Date(), getTaperDias()));
+  }
+}
+
+async function handleAddTaper(event) {
+  event.preventDefault();
+  const contenido = elements.taperInput.value.trim();
+  if (!contenido) {
+    return;
+  }
+
+  const button = elements.taperForm.querySelector("button");
+  button.disabled = true;
+
+  const { error } = await supabase.from(INVENTARIO_TABLE).insert({
+    nombre: `${TAPER_PREFIX}${contenido}`,
+    categoria_id: categoriasMap.get("Tapers")?.id ?? null,
+    fecha_caducidad: elements.taperDate.value || null,
+    consumido: false,
+  });
+
+  button.disabled = false;
+
+  if (error) {
+    console.error(error);
+    return;
+  }
+
+  elements.taperInput.value = "";
+  elements.taperDate.value = "";
+  await refreshInventory();
 }
 
 function formatDiasRestantes(dias) {
@@ -761,7 +848,9 @@ function renderExpiryBanner(urgentItems) {
     return;
   }
 
-  const nombres = urgentItems.map((item) => item.nombre).join(", ");
+  const nombres = urgentItems
+    .map((item) => item.nombre.replace(TAPER_PREFIX, "Taper de "))
+    .join(", ");
   elements.expiryBanner.innerHTML = `<strong>Caducan pronto</strong>${nombres}`;
   elements.expiryBanner.classList.remove("hidden");
 }

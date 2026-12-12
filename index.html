@@ -104,6 +104,21 @@
         </section>
 
         <section id="view-nevera" class="tab-view hidden">
+          <section class="taper-card">
+            <div class="section-heading">
+              <h2>🍱 Tápers</h2>
+              <p>Apunta qué lleva cada taper para saber qué hay en la nevera.</p>
+            </div>
+            <form id="taper-form" class="taper-form">
+              <label class="sr-only" for="taper-input">Qué lleva el taper</label>
+              <input id="taper-input" type="text" placeholder="¿Qué lleva? Ej.: lentejas" autocomplete="off" maxlength="80" required />
+              <label class="taper-date-label" for="taper-date">Comer antes del</label>
+              <input id="taper-date" type="date" />
+              <button type="submit">Guardar taper</button>
+            </form>
+            <ul id="taper-list" class="inventory-list"></ul>
+          </section>
+
           <div class="section-heading">
             <h2>Inventario</h2>
             <p>Lo que tienes guardado ahora mismo.</p>

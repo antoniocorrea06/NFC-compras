@@ -610,3 +610,64 @@ h1 {
     width: 100%;
   }
 }
+
+/* ---------- Tápers ---------- */
+.taper-card {
+  margin-bottom: 24px;
+  padding: 16px;
+  border-radius: 24px;
+  background: #e3f3d8;
+}
+
+.taper-card .inventory-item,
+.taper-card .empty-state {
+  box-shadow: none;
+}
+
+.taper-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.taper-form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  padding: 0 16px;
+  background: var(--card);
+  color: var(--text);
+  font-weight: 600;
+  outline: none;
+}
+
+.taper-form input:focus {
+  border-color: var(--accent);
+}
+
+#taper-input {
+  grid-column: 1 / -1;
+}
+
+.taper-date-label {
+  grid-column: 1 / -1;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--muted);
+  margin-bottom: -4px;
+}
+
+.taper-form button {
+  border: 0;
+  border-radius: 999px;
+  padding: 0 18px;
+  min-height: 48px;
+  font-weight: 800;
+  background: var(--text);
+  color: white;
+  white-space: nowrap;
+}
