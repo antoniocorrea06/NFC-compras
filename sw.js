@@ -1,6 +1,6 @@
 // Service worker: permite instalar la app y que abra rápido.
 // Sube CACHE_VERSION cada vez que cambies archivos para forzar la actualización.
-const CACHE_VERSION = "compra-v6";
+const CACHE_VERSION = "compra-v7";
 
 const APP_SHELL = [
   "./",
@@ -37,6 +37,8 @@ self.addEventListener("activate", (event) => {
 });
 
 // Red primero (para tener siempre la última versión) y caché como respaldo.
+// `cache: "no-cache"` obliga a preguntar al servidor en vez de usar la caché
+// del navegador (GitHub Pages deja guardar los archivos 10 minutos).
 // Las peticiones a Supabase, esm.sh y Google Fonts no se tocan.
 self.addEventListener("fetch", (event) => {
   const { request } = event;
@@ -44,7 +46,7 @@ self.addEventListener("fetch", (event) => {
   if (new URL(request.url).origin !== self.location.origin) return;
 
   event.respondWith(
-    fetch(request)
+    fetch(request, { cache: "no-cache" })
       .then((response) => {
         const copy = response.clone();
         caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
