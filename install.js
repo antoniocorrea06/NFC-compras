@@ -16,8 +16,27 @@ const isIOS =
   (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
 if ("serviceWorker" in navigator) {
+  // Si ya había una versión controlando la app y llega una nueva, se recarga
+  // sola una vez para usarla (sin tener que cerrar la app instalada).
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (hadController && !reloaded) {
+      reloaded = true;
+      window.location.reload();
+    }
+  });
+
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js").catch((error) => console.error(error));
+    navigator.serviceWorker
+      .register("./sw.js")
+      .then((registration) => {
+        // Buscar actualizaciones también al volver a la app desde segundo plano.
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") registration.update();
+        });
+      })
+      .catch((error) => console.error(error));
   });
 }
 
