@@ -103,6 +103,20 @@
           <ul id="shopping-list" class="shopping-list"></ul>
         </section>
 
+        <section id="view-menu" class="tab-view hidden">
+          <div class="section-heading">
+            <h2>Menú de la semana</h2>
+            <p>Lo que se come cada día. Lo ve toda la familia.</p>
+          </div>
+          <div class="menu-week-nav">
+            <button id="menu-prev" class="menu-nav-button" type="button" aria-label="Semana anterior">←</button>
+            <span id="menu-week-label" class="menu-week-label"></span>
+            <button id="menu-next" class="menu-nav-button" type="button" aria-label="Semana siguiente">→</button>
+          </div>
+          <ul id="menu-days" class="menu-days"></ul>
+          <button id="menu-fill" class="menu-fill hidden" type="button">✨ Rellenar los días vacíos con ideas</button>
+        </section>
+
         <section id="view-nevera" class="tab-view hidden">
           <div class="nevera-switch" role="group" aria-label="Elegir nevera">
             <button id="nevera-casa" class="nevera-option is-active" type="button" aria-pressed="true">
@@ -142,6 +156,10 @@
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h11l2-8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>
         Compra
       </button>
+      <button id="tab-menu" class="tab-button" type="button" role="tab" aria-selected="false">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+        Menú
+      </button>
       <button id="tab-nevera" class="tab-button" type="button" role="tab" aria-selected="false">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M5 10h14M9 6v1.5M9 13v3"/></svg>
         Nevera
@@ -167,6 +185,18 @@
       </div>
     </div>
 
+    <div id="ideas-modal" class="modal-overlay hidden">
+      <div class="modal-panel">
+        <h2 id="ideas-title">Ideas</h2>
+        <p class="modal-subtitle">Toca una para ponerla ese día.</p>
+        <div id="ideas-body"></div>
+        <div class="modal-actions">
+          <button id="ideas-close" class="clear-button" type="button">Cerrar</button>
+          <button id="ideas-random" class="checkout-confirm" type="button">🎲 Sorpréndeme</button>
+        </div>
+      </div>
+    </div>
+
     <div id="install-modal" class="modal-overlay hidden">
       <div class="modal-panel">
         <h2>Instalar en el móvil</h2>
@@ -186,6 +216,7 @@
       import { waitForUnlock } from "./pin.js";
       await waitForUnlock();
       await import("./app.js");
+      await import("./menu.js");
     </script>
   </body>
 </html>

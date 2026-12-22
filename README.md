@@ -23,6 +23,7 @@ NFC-compras/
 ├── app.js                  # Lógica de la app (añadir/eliminar productos, conexión a Supabase)
 ├── pin.js                  # Pantalla de bloqueo con PIN familiar
 ├── supabase-client.js      # Conexión a Supabase compartida
+├── menu.js                 # Menú semanal (lunes a viernes)
 ├── install.js              # Botón de instalar + registro del service worker
 ├── sw.js                   # Service worker (PWA)
 ├── manifest.json           # Manifiesto de la app instalable
@@ -70,6 +71,12 @@ Si cambias archivos de la app, sube `CACHE_VERSION` en `sw.js` (p. ej. `compra-v
 - Dos neveras: **casa** y **Pablo** (columna `inventario.nevera`).
 - Al pulsar *Compra hecha* se elige a qué nevera va cada producto (o *Todo a Casa* / *Todo a Pablo*).
 - Los tápers se guardan en la nevera que esté seleccionada.
+
+## Menú semanal
+
+- Pestaña **Menú**: un recuadro por día de lunes a viernes con lo que se come (tabla `menu_semanal`).
+- Se escribe a mano o con **💡 Ideas** (platos agrupados por tipo y los tápers que haya en las neveras).
+- **✨ Rellenar los días vacíos** propone platos sin repetir; flechas para ver otras semanas.
 
 ## Autor
 

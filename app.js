@@ -162,6 +162,8 @@ const elements = {
   checkoutCancel: document.querySelector("#checkout-cancel"),
   tabCompra: document.querySelector("#tab-compra"),
   tabNevera: document.querySelector("#tab-nevera"),
+  tabMenu: document.querySelector("#tab-menu"),
+  viewMenu: document.querySelector("#view-menu"),
   viewCompra: document.querySelector("#view-compra"),
   viewNevera: document.querySelector("#view-nevera"),
 };
@@ -194,22 +196,27 @@ elements.checkoutCancel.addEventListener("click", closeCheckoutModal);
 elements.checkoutConfirm.addEventListener("click", handleCheckoutConfirm);
 elements.tabCompra.addEventListener("click", () => switchTab("compra"));
 elements.tabNevera.addEventListener("click", () => switchTab("nevera"));
+elements.tabMenu.addEventListener("click", () => switchTab("menu"));
 
 renderQuickPicks();
 init();
 
 function switchTab(tab) {
-  const isCompra = tab === "compra";
+  const tabs = {
+    compra: [elements.tabCompra, elements.viewCompra],
+    menu: [elements.tabMenu, elements.viewMenu],
+    nevera: [elements.tabNevera, elements.viewNevera],
+  };
 
-  elements.tabCompra.classList.toggle("is-active", isCompra);
-  elements.tabNevera.classList.toggle("is-active", !isCompra);
-  elements.tabCompra.setAttribute("aria-selected", String(isCompra));
-  elements.tabNevera.setAttribute("aria-selected", String(!isCompra));
+  for (const [name, [button, view]] of Object.entries(tabs)) {
+    const isActive = name === tab;
+    button.classList.toggle("is-active", isActive);
+    button.setAttribute("aria-selected", String(isActive));
+    view.classList.toggle("hidden", !isActive);
+  }
 
-  elements.viewCompra.classList.toggle("hidden", !isCompra);
-  elements.viewNevera.classList.toggle("hidden", isCompra);
-
-  elements.clearButton.classList.toggle("hidden", !isCompra);
+  elements.clearButton.classList.toggle("hidden", tab !== "compra");
+  window.scrollTo({ top: 0 });
 }
 
 async function init() {
